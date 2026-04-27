@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovelHub - Baca & Buat Novel</title>
+    <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fas fa-book-open"></i>
+                <span>NovelHub</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active" id="nav-home">Beranda</a></li>
+                    <li><a href="#" id="nav-read">Baca Novel</a></li>
+                    <li><a href="#" id="nav-create">Buat Novel</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Jelajahi Dunia Kata yang Menakjubkan</h1>
+            <p>Temukan ribuan novel menarik atau mulai tulis ceritamu sendiri. NovelHub adalah platform untuk pembaca dan penulis pemula.</p>
+            <a href="#" class="cta-button" id="start-reading">Mulai Membaca</a>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="content-wrapper">
+            <!-- Buku Tersedia Section -->
+            <section class="available-books">
+                <h2 class="section-title">Novel Populer</h2>
+                <div class="books-grid" id="books-container">
+                    <!-- Books will be added by JavaScript -->
+                </div>
+                
+                <!-- Reader Section (hidden by default) -->
+                <div class="reader-section" id="reader-section">
+                    <div class="reader-header">
+                        <h2 id="reader-title">Judul Novel</h2>
+                        <button class="cta-button" id="close-reader">Tutup</button>
+                    </div>
+                    <div class="reader-content" id="reader-content">
+                        <!-- Novel content will be loaded here -->
+                    </div>
+                    <div class="reader-controls">
+                        <button class="cta-button" id="prev-chapter">Sebelumnya</button>
+                        <button class="cta-button" id="next-chapter">Selanjutnya</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Buat Novel Section -->
+            <section class="create-novel" id="create-section">
+                <h2 class="section-title">Buat Novel Baru</h2>
+                <div class="novel-form">
+                    <form id="novel-form">
+                        <div class="form-group">
+                            <label for="novel-title">Judul Novel</label>
+                            <input type="text" id="novel-title" class="form-control" placeholder="Masukkan judul novel" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="novel-author">Nama Penulis</label>
+                            <input type="text" id="novel-author" class="form-control" placeholder="Nama Anda" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="novel-genre">Genre</label>
+                            <select id="novel-genre" class="form-control" required>
+                                <option value="">Pilih genre</option>
+                                <option value="Romantis">Romantis</option>
+                                <option value="Fantasi">Fantasi</option>
+                                <option value="Misteri">Misteri</option>
+                                <option value="Petualangan">Petualangan</option>
+                                <option value="Drama">Drama</option>
+                                <option value="Fiksi Ilmiah">Fiksi Ilmiah</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="novel-content">Konten Novel (Bab Pertama)</label>
+                            <textarea id="novel-content" class="form-control" placeholder="Tulis bab pertama novel Anda di sini..." required></textarea>
+                        </div>
+                        <button type="submit" class="submit-button">Simpan Novel</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-logo">NovelHub</div>
+            <p class="footer-description">Platform membaca dan menulis novel terbaik di Indonesia. Temukan cerita menarik atau bagikan karyamu kepada dunia.</p>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+            <p class="copyright">&copy; 2023 NovelHub. Semua hak dilindungi.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data novel contoh
+        const books = [
+            {
+                id: 1,
+                title: "Cinta di Musim Hujan",
+                author: "Sari Dewi",
+                genre: "Romantis",
+                coverColor: "#ff9aa2",
+                content: "Hujan turun dengan derasnya di sore hari itu. Rina berdiri di tepi jendela, memandangi butiran air yang membasahi jalanan. Pikirannya melayang kepada seseorang yang pernah mengisi hatinya di musim hujan seperti ini. Dia teringat pada Ardi, pria yang membawa payung dan senyuman hangat di tengah derasnya hujan tahun lalu. Kini, Ardi sudah tiada, meninggalkan kenangan dan janji yang tak pernah terwujud. Rina menarik napas panjang, mencoba mengusir kesedihan yang selalu datang setiap kali hujan turun. Mungkin, suatu saat nanti, dia akan menemukan kembali cinta yang mampu menghangatkan hatinya di musim hujan."
+            },
+            {
+                id: 2,
+                title: "Pulau Misterius",
+                author: "Ahmad Fauzi",
+                genre: "Petualangan",
+                coverColor: "#a0ced9",
+                content: "Kapal yang membawa tim ekspedisi kami terhempas badai di tengah Samudera Pasifik. Saat saya terbangun, tubuh saya terdampar di pantai sebuah pulau yang tidak tercatat di peta manapun. Pasir putih membentang sejauh mata memandang, dihiasi pohon kelapa yang menjulang tinggi. Namun, keindahan alam ini menyimpan misteri. Jejak kaki besar yang bukan milik manusia terlihat jelas di tepi hutan. Suara dengungan aneh terdengar dari dalam gua di tebing batu. Saya harus bertahan hidup dan mencari cara untuk pulang, sementara rahasia pulau ini perlahan mulai terungkap. Ada sesuatu yang mengawasi setiap langkah kami, sesuatu yang kuno dan lapar."
+            },
+            {
+                id: 3,
+                title: "Negeri Raksasa",
+                author: "Budi Santoso",
+                genre: "Fantasi",
+                coverColor: "#ffdac1",
+                content: "Portal itu terbuka secara tiba-tiba di kamar tidurku. Cahaya biru kehijauan memancar dari cermin tua peninggalan nenek. Dengan penasaran, aku melangkah masuk dan terdampar di dunia yang sama sekali asing. Di sini, rumput setinggi pohon, serangga sebesar mobil, dan yang paling mengejutkan, manusia seperti diriku dianggap sebagai makhluk kecil yang lucu. Aku ditemukan oleh seorang gadis raksasa bernama Lyra yang memperlakukan aku seperti hewan peliharaan. Aku harus menemukan cara kembali ke dunia asalku sebelum Raja Raksasa mengetahui keberadaanku dan menjadikanku koleksi di kebun binatang kerajaan."
+            },
+            {
+                id: 4,
+                title: "Labirin Kenangan",
+                author: "Maya Sari",
+                genre: "Misteri",
+                coverColor: "#e2f0cb",
+                content: "Setiap malam, Clara mengalami mimpi yang sama. Dia berjalan melalui labirin yang tak berujung, dindingnya terbuat dari kenangan yang terlupakan. Suara tangis bayi, tawa anak-anak, dan bisikan-bisikan yang tak dikenal menghantuinya di setiap belokan. Suatu hari, dia menemukan foto tua di loteng rumah neneknya yang menunjukkan seorang wanita yang mirip dengannya berdiri di depan labirin yang persis seperti dalam mimpinya. Catatan di balik foto itu tertulis: 'Untuk menemukan kebenaran, kamu harus menyelesaikan labirinnya.' Clara pun memulai perjalanan untuk mengungkap misteri keluarganya yang tersembunyi, tak sadar bahwa beberapa rahasia seharusnya tetap terkubur selamanya."
+            }
+        ];
+
+        // User-created novels storage
+        let userNovels = JSON.parse(localStorage.getItem('userNovels')) || [];
+
+        // DOM Elements
+        const booksContainer = document.getElementById('books-container');
+        const readerSection = document.getElementById('reader-section');
+        const readerTitle = document.getElementById('reader-title');
+        const readerContent = document.getElementById('reader-content');
+        const closeReaderBtn = document.getElementById('close-reader');
+        const prevChapterBtn = document.getElementById('prev-chapter');
+        const nextChapterBtn = document.getElementById('next-chapter');
+        const navHome = document.getElementById('nav-home');
+        const navRead = document.getElementById('nav-read');
+        const navCreate = document.getElementById('nav-create');
+        const startReadingBtn = document.getElementById('start-reading');
+        const createSection = document.getElementById('create-section');
+        const novelForm = document.getElementById('novel-form');
+        
+        // Current novel being read
+        let currentBookIndex = 0;
+        let currentChapter = 1;
+
+        // Initialize books display
+        function displayBooks() {
+            booksContainer.innerHTML = '';
+            
+            // Display sample books
+            books.forEach(book => {
+                const bookElement = document.createElement('div');
+                bookElement.className = 'book-card';
+                bookElement.innerHTML = `
+                    <div class="book-cover" style="background-color: ${book.coverColor}; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">${book.title}</h3>
+                        <p class="book-author">Oleh: ${book.author}</p>
+                        <span class="book-genre">${book.genre}</span>
+                        <a href="#" class="read-button" data-id="${book.id}">Baca Sekarang</a>
+                    </div>
+                `;
+                booksContainer.appendChild(bookElement);
+            });
+            
+            // Display user-created books
+            userNovels.forEach(novel => {
+                const bookElement = document.createElement('div');
+                bookElement.className = 'book-card';
+                bookElement.innerHTML = `
+                    <div class="book-cover" style="background-color: #d8e2dc; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">${novel.title}</h3>
+                        <p class="book-author">Oleh: ${novel.author}</p>
+                        <span class="book-genre">${novel.genre}</span>
+                        <a href="#" class="read-button" data-user="true" data-id="${novel.id}">Baca Sekarang</a>
+                    </div>
+                `;
+                booksContainer.appendChild(bookElement);
+            });
+            
+            // Add event listeners to read buttons
+            document.querySelectorAll('.read-button').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const isUserNovel = this.getAttribute('data-user') === 'true';
+                    const id = parseInt(this.getAttribute('data-id'));
+                    
+                    if (isUserNovel) {
+                        const novel = userNovels.find(n => n.id === id);
+                        openReader(novel.title, novel.content, 0, true);
+                    } else {
+                        const book = books.find(b => b.id === id);
+                        currentBookIndex = books.findIndex(b => b.id === id);
+                        openReader(book.title, book.content, currentBookIndex, false);
+                    }
+                });
+            });
+        }
+
+        // Open reader with book content
+        function openReader(title, content, bookIndex, isUserNovel) {
+            readerTitle.textContent = title;
+            readerContent.innerHTML = `<h3>Bab ${currentChapter}</h3><p>${content}</p>`;
+            readerSection.style.display = 'block';
+            createSection.style.display = 'none';
+            document.querySelector('.available-books > .section-title').style.display = 'none';
+            booksContainer.style.display = 'none';
+            
+            // Scroll to reader
+            readerSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // Update navigation
+            navHome.classList.remove('active');
+            navRead.classList.add('active');
+            navCreate.classList.remove('active');
+            
+            // Store current book info
+            currentBookIndex = bookIndex;
+        }
+
+        // Close reader and show books again
+        function closeReader() {
+            readerSection.style.display = 'none';
+            createSection.style.display = 'block';
+            document.querySelector('.available-books > .section-title').style.display = 'block';
+            booksContainer.style.display = 'grid';
+            currentChapter = 1;
+            
+            // Update navigation
+            navHome.classList.add('active');
+            navRead.classList.remove('active');
+        }
+
+        // Navigate to create section
+        function showCreateSection() {
+            readerSection.style.display = 'none';
+            createSection.style.display = 'block';
+            document.querySelector('.available-books > .section-title').style.display = 'block';
+            booksContainer.style.display = 'grid';
+            
+            // Scroll to create section
+            createSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // Update navigation
+            navHome.classList.remove('active');
+            navRead.classList.remove('active');
+            navCreate.classList.add('active');
+        }
+
+        // Navigate to home
+        function showHome() {
+            readerSection.style.display = 'none';
+            createSection.style.display = 'block';
+            document.querySelector('.available-books > .section-title').style.display = 'block';
+            booksContainer.style.display = 'grid';
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Update navigation
+            navHome.classList.add('active');
+            navRead.classList.remove('active');
+            navCreate.classList.remove('active');
+        }
+
+        // Handle novel form submission
+        function handleNovelFormSubmit(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('novel-title').value;
+            const author = document.getElementById('novel-author').value;
+            const genre = document.getElementById('novel-genre').value;
+            const content = document.getElementById('novel-content').value;
+            
+            // Create new novel object
+            const newNovel = {
+                id: userNovels.length > 0 ? Math.max(...userNovels.map(n => n.id)) + 1 : 100,
+                title,
+                author,
+                genre,
+                content,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Add to user novels
+            userNovels.push(newNovel);
+            
+            // Save to localStorage
+            localStorage.setItem('userNovels', JSON.stringify(userNovels));
+            
+            // Reset form
+            novelForm.reset();
+            
+            // Refresh books display
+            displayBooks();
+            
+            // Show success message
+            alert(`Novel "${title}" berhasil disimpan! Karya Anda sekarang tersedia di bagian Baca Novel.`);
+            
+            // Show home section
+            showHome();
+        }
+
+        // Event Listeners
+        closeReaderBtn.addEventListener('click', closeReader);
+        prevChapterBtn.addEventListener('click', () => {
+            if (currentChapter > 1) {
+                currentChapter--;
+                readerContent.innerHTML = `<h3>Bab ${currentChapter}</h3><p>Ini adalah konten bab ${currentChapter}. Fitur bab lengkap akan dikembangkan lebih lanjut.</p>`;
+            }
+        });
+        nextChapterBtn.addEventListener('click', () => {
+            currentChapter++;
+            readerContent.innerHTML = `<h3>Bab ${currentChapter}</h3><p>Ini adalah konten bab ${currentChapter}. Fitur bab lengkap akan dikembangkan lebih lanjut.</p>`;
+        });
+        
+        navHome.addEventListener('click', function(e) {
+            e.preventDefault();
+            showHome();
+        });
+        
+        navRead.addEventListener('click', function(e) {
+            e.preventDefault();
+            // If reader is open, close it first
+            if (readerSection.style.display === 'block') {
+                closeReader();
+            } else {
+                // Just update nav
+                navHome.classList.remove('active');
+                navRead.classList.add('active');
+                navCreate.classList.remove('active');
+            }
+        });
+        
+        navCreate.addEventListener('click', function(e) {
+            e.preventDefault();
+            showCreateSection();
+        });
+        
+        startReadingBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            // Open first book
+            const firstBook = books[0];
+            currentBookIndex = 0;
+            openReader(firstBook.title, firstBook.content, 0, false);
+        });
+        
+        novelForm.addEventListener('submit', handleNovelFormSubmit);
+
+        // Initialize the page
+        displayBooks();
+    </script>
+</body>
+</html>

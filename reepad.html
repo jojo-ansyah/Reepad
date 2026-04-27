@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reepad - Baca & Buat Novel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <span><img src="logo.png" alt="Reepad Logo" style="height: 35px;" onerror="this.src='https://via.placeholder.com/35'"> Reepad</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a onclick="showSlide('home')" id="nav-home" class="active">Beranda</a></li>
+                    <li><a onclick="showSlide('read')" id="nav-read">Baca Novel</a></li>
+                    <li id="create-nav-li" style="display: none;"><a onclick="showSlide('create')" id="nav-create">Buat Novel</a></li>
+                    <li class="user-menu" id="user-menu">
+                        <div class="user-info" id="user-info" style="display: none;" onclick="toggleDropdown()">
+                            <div id="user-avatar-small" style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                <i class="fas fa-user-circle" style="font-size: 1.2rem;"></i>
+                            </div>
+                            <span id="username-display"></span>
+                            <span class="user-badge" id="user-role-badge"></span>
+                            <i class="fas fa-chevron-down" style="font-size: 0.8rem;"></i>
+                        </div>
+                        <div class="dropdown-menu" id="dropdown-menu">
+                            <a onclick="showSlide('profile'); toggleDropdown()"><i class="fas fa-user"></i> Profil Saya</a>
+                            <a onclick="showSlide('settings'); toggleDropdown()"><i class="fas fa-cog"></i> Pengaturan</a>
+                            <a onclick="openChangePhotoModal(); toggleDropdown()"><i class="fas fa-camera"></i> Ganti Foto Profil</a>
+                            <hr style="margin: 5px 0; border: none; border-top: 1px solid var(--light-gray);">
+                            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+                        </div>
+                        <button class="cta-button secondary" id="login-btn" onclick="openLoginModal()" style="padding: 8px 20px;">Masuk</button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeLoginModal()">&times;</span>
+            <h2 id="modal-title">Masuk ke Reepad</h2>
+            
+            <div class="role-selector">
+                <button class="role-btn reader active" onclick="selectRole('reader')">Pembaca</button>
+                <button class="role-btn author" onclick="selectRole('author')">Penulis</button>
+            </div>
+            
+            <div class="message" id="login-message"></div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Nama Pengguna</label>
+                    <input type="text" id="username" class="form-control" placeholder="Masukkan nama" required>
+                </div>
+                <div class="form-group">
+                    <label>Kata Sandi</label>
+                    <input type="password" id="password" class="form-control" placeholder="Minimal 6 karakter" required>
+                </div>
+                <button type="submit" class="submit-button" id="login-submit">Masuk</button>
+            </form>
+            
+            <div class="form-footer" style="margin-top: 20px; text-align: center;">
+                Belum punya akun? <a onclick="toggleRegisterMode()" style="color: var(--primary); cursor: pointer; font-weight: 600;">Daftar sekarang</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ganti Foto Profil Modal -->
+    <div class="modal" id="photo-modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closePhotoModal()">&times;</span>
+            <h2>Ganti Foto Profil</h2>
+            <div style="text-align: center; margin: 20px 0;">
+                <div id="photo-preview" style="width: 150px; height: 150px; border-radius: 50%; margin: 0 auto; background: var(--primary); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                    <i class="fas fa-user" style="font-size: 3rem; color: white;"></i>
+                </div>
+            </div>
+            <div class="form-group">
+                <input type="file" id="profile-photo-upload" accept="image/*" onchange="previewProfilePhoto(this)">
+            </div>
+            <button class="submit-button" onclick="saveProfilePhoto()">Simpan Foto</button>
+        </div>
+    </div>
+
+    <!-- Slides -->
+    <div class="container">
+        <div id="slide-home" class="slide active">
+            <section class="hero" id="hero-section">
+                <div id="slideshow-container"></div>
+                <h1>Jelajahi Dunia Kata yang Menakjubkan</h1>
+                <p>Temukan ribuan novel menarik atau mulai tulis ceritamu sendiri.</p>
+                <button class="cta-button" onclick="showSlide('read')">Mulai Membaca</button>
+                <div class="slideshow-dots" id="slideshow-dots"></div>
+            </section>
+            
+            <h2 style="color: var(--primary); margin-bottom: 20px;">📚 Novel Populer</h2>
+            
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <label><i class="fas fa-filter"></i> Filter Genre:</label>
+                <select id="genre-filter" class="filter-select" onchange="filterBooks()">
+                    <option value="all">Semua Genre</option>
+                    <option value="Romantis">Romantis</option>
+                    <option value="Fantasi">Fantasi</option>
+                    <option value="Misteri">Misteri</option>
+                    <option value="Petualangan">Petualangan</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Fiksi Ilmiah">Fiksi Ilmiah</option>
+                </select>
+                <button class="filter-reset" onclick="resetFilter()"><i class="fas fa-undo"></i> Reset</button>
+            </div>
+            
+            <div class="books-grid" id="books-container"></div>
+        </div>
+
+        <div id="slide-read" class="slide">
+            <h2 style="color: var(--primary); margin: 30px 0 20px;">📖 Baca Novel</h2>
+            
+            <!-- Filter Section for Read Page -->
+            <div class="filter-section">
+                <label><i class="fas fa-filter"></i> Filter Genre:</label>
+                <select id="genre-filter-read" class="filter-select" onchange="filterReadBooks()">
+                    <option value="all">Semua Genre</option>
+                    <option value="Romantis">Romantis</option>
+                    <option value="Fantasi">Fantasi</option>
+                    <option value="Misteri">Misteri</option>
+                    <option value="Petualangan">Petualangan</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Fiksi Ilmiah">Fiksi Ilmiah</option>
+                </select>
+                <button class="filter-reset" onclick="resetReadFilter()"><i class="fas fa-undo"></i> Reset</button>
+            </div>
+            
+            <div class="books-grid" id="read-books-container"></div>
+            
+            <div id="reader-section" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                    <h2 id="reader-title" style="color: var(--primary);"></h2>
+                    <button class="cta-button" onclick="closeReader()">Tutup</button>
+                </div>
+                <div class="reader-content" id="reader-content"></div>
+                <div class="reader-controls">
+                    <button class="cta-button" onclick="prevChapter()">Sebelumnya</button>
+                    <button class="cta-button" onclick="nextChapter()">Selanjutnya</button>
+                </div>
+                
+                <div class="comments-section" id="comments-section">
+                    <div class="comments-title">
+                        <i class="fas fa-comments"></i> Komentar
+                    </div>
+                    <div class="comments-list" id="comments-list"></div>
+                    <div class="comment-form">
+                        <textarea class="comment-input" id="comment-input" placeholder="Tulis komentar Anda..." rows="2"></textarea>
+                        <button class="comment-submit" onclick="addComment()"><i class="fas fa-paper-plane"></i> Kirim</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="slide-create" class="slide">
+            <h2 style="color: var(--primary); margin: 30px 0 20px;">✍️ Buat Novel Baru</h2>
+            <div class="novel-form">
+                <form id="novel-form">
+                    <div class="form-group">
+                        <label>Judul Novel</label>
+                        <input type="text" id="novel-title" class="form-control" placeholder="Masukkan judul novel" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Penulis</label>
+                        <input type="text" id="novel-author" class="form-control" placeholder="Nama Anda" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Genre</label>
+                        <select id="novel-genre" class="form-control" required>
+                            <option value="">Pilih genre</option>
+                            <option value="Romantis">Romantis</option>
+                            <option value="Fantasi">Fantasi</option>
+                            <option value="Misteri">Misteri</option>
+                            <option value="Petualangan">Petualangan</option>
+                            <option value="Drama">Drama</option>
+                            <option value="Fiksi Ilmiah">Fiksi Ilmiah</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Cover Novel</label>
+                        <div class="image-upload-container" onclick="document.getElementById('novel-cover').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Klik untuk upload gambar cover</p>
+                            <small>Format: JPG, PNG (Maks. 2MB)</small>
+                            <input type="file" id="novel-cover" accept="image/*" style="display: none;" onchange="previewImage(this)">
+                        </div>
+                        <div class="image-preview" id="image-preview" style="display: none;">
+                            <img id="preview-img" src="" alt="Preview">
+                            <button type="button" class="remove-image" onclick="removeImage()"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Konten Novel (Bab Pertama)</label>
+                        <textarea id="novel-content" class="form-control" placeholder="Tulis bab pertama novel Anda di sini..." required></textarea>
+                    </div>
+                    <button type="submit" class="submit-button">Simpan Novel</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="slide-profile" class="slide">
+            <div class="profile-header">
+                <div class="profile-avatar" id="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="profile-info">
+                    <h2 id="profile-username">Username</h2>
+                    <p id="profile-role">Role</p>
+                    <button class="cta-button secondary" onclick="openChangePhotoModal()" style="margin-top: 10px; padding: 5px 15px; font-size: 0.8rem;">
+                        <i class="fas fa-camera"></i> Ganti Foto
+                    </button>
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="stat-read">0</div>
+                            <div class="stat-label">Dibaca</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="stat-liked">0</div>
+                            <div class="stat-label">Disukai</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="stat-written">0</div>
+                            <div class="stat-label">Ditulis</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-tabs">
+                <button class="tab-btn active" onclick="showTab('history')">Riwayat Baca</button>
+                <button class="tab-btn" onclick="showTab('liked')">Novel Disukai</button>
+                <button class="tab-btn" id="my-works-tab" onclick="showTab('works')">Karya Saya</button>
+            </div>
+
+            <div id="tab-history" class="tab-content active">
+                <div class="books-grid" id="history-container"></div>
+            </div>
+
+            <div id="tab-liked" class="tab-content">
+                <div class="books-grid" id="liked-container"></div>
+            </div>
+
+            <div id="tab-works" class="tab-content">
+                <div class="books-grid" id="works-container"></div>
+            </div>
+        </div>
+
+        <div id="slide-settings" class="slide">
+            <h2 style="color: var(--primary); margin: 30px 0 20px;">⚙️ Pengaturan Akun</h2>
+            <div class="settings-form">
+                <form id="settings-form">
+                    <div class="form-group">
+                        <label>Nama Pengguna</label>
+                        <input type="text" id="settings-username" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="settings-email" class="form-control" placeholder="email@contoh.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Bio</label>
+                        <textarea id="settings-bio" class="form-control" placeholder="Ceritakan tentang dirimu..." rows="4"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Kata Sandi Baru (kosongkan jika tidak ingin mengubah)</label>
+                        <input type="password" id="settings-new-password" class="form-control" placeholder="Minimal 6 karakter">
+                    </div>
+                    <button type="submit" class="submit-button">Simpan Perubahan</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-logo">Reepad</div>
+            <p>Platform membaca dan menulis novel terbaik di Indonesia.</p>
+            <div class="social-icons">
+                <a href="https://www.facebook.com/share/1HGLGdPUEE/"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="https://www.instagram.com/jojo_ansyaa4/"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.youtube.com/channel/UCQIKYM1T-HHSCYoRkPRnmbg"><i class="fab fa-youtube"></i></a>
+            </div>
+            <p>&copy; 2026 Reepad. Semua hak dilindungi.</p>
+        </div>
+    </footer>
+
+    <script>
+        const slideshowImages = [
+            'https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?w=1200',
+            'https://images.pexels.com/photos/1290141/pexels-photo-1290141.jpeg?w=1200',
+            'https://images.pexels.com/photos/256541/pexels-photo-256541.jpeg?w=1200',
+            'https://images.pexels.com/photos/301920/pexels-photo-301920.jpeg?w=1200',
+            'https://images.pexels.com/photos/159775/library-la-trobe-study-students-159775.jpeg?w=1200',
+            'https://images.pexels.com/photos/2041540/pexels-photo-2041540.jpeg?w=1200',
+            'https://images.pexels.com/photos/245030/pexels-photo-245030.jpeg?w=1200',
+            'https://images.pexels.com/photos/1181671/pexels-photo-1181671.jpeg?w=1200',
+            'https://images.pexels.com/photos/235986/pexels-photo-235986.jpeg?w=1200',
+            'https://images.pexels.com/photos/256450/pexels-photo-256450.jpeg?w=1200'
+        ];
+        
+        let currentSlideIndex = 0;
+        let slideshowInterval;
+        let currentGenreFilter = 'all';
+        let currentReadGenreFilter = 'all';
+        
+        function initSlideshow() {
+            const container = document.getElementById('slideshow-container');
+            const dotsContainer = document.getElementById('slideshow-dots');
+            if (!container) return;
+            container.innerHTML = '';
+            dotsContainer.innerHTML = '';
+            slideshowImages.forEach((img, index) => {
+                const slideDiv = document.createElement('div');
+                slideDiv.className = 'hero-slide';
+                if (index === 0) slideDiv.classList.add('active');
+                slideDiv.style.backgroundImage = `url('${img}')`;
+                slideDiv.style.backgroundSize = 'cover';
+                slideDiv.style.backgroundPosition = 'center';
+                container.appendChild(slideDiv);
+                const dot = document.createElement('div');
+                dot.className = 'slideshow-dot';
+                if (index === 0) dot.classList.add('active');
+                dot.onclick = () => goToSlide(index);
+                dotsContainer.appendChild(dot);
+            });
+            startSlideshow();
+        }
+        
+        function startSlideshow() {
+            if (slideshowInterval) clearInterval(slideshowInterval);
+            slideshowInterval = setInterval(() => {
+                goToSlide((currentSlideIndex + 1) % slideshowImages.length);
+            }, 3000);
+        }
+        
+        function goToSlide(index) {
+            const slides = document.querySelectorAll('.hero-slide');
+            const dots = document.querySelectorAll('.slideshow-dot');
+            if (!slides.length) return;
+            slides[currentSlideIndex].classList.remove('active');
+            dots[currentSlideIndex].classList.remove('active');
+            currentSlideIndex = index;
+            slides[currentSlideIndex].classList.add('active');
+            dots[currentSlideIndex].classList.add('active');
+        }
+
+        const sampleBooks = [
+            { id: 1, title: "Cinta di Musim Hujan", author: "Sari Dewi", genre: "Romantis", role: "reader", coverColor: "#ff9aa2", coverImage: "https://images.pexels.com/photos/290595/pexels-photo-290595.jpeg?w=400", content: "Hujan turun dengan derasnya di sore hari itu. Rina berdiri di tepi jendela, memandangi butiran air yang membasahi jalanan. Pikirannya melayang kepada seseorang yang pernah mengisi hatinya di musim hujan seperti ini." },
+            { id: 2, title: "Pulau Misterius", author: "Ahmad Fauzi", genre: "Petualangan", role: "reader", coverColor: "#a0ced9", coverImage: "https://images.pexels.com/photos/35596889/pexels-photo-35596889.jpeg", content: "Kapal yang membawa tim ekspedisi kami terhempas badai di tengah Samudera Pasifik. Saat saya terbangun, tubuh saya terdampar di pantai sebuah pulau yang tidak tercatat di peta manapun." },
+            { id: 3, title: "Negeri Raksasa", author: "Budi Santoso", genre: "Fantasi", role: "reader", coverColor: "#ffdac1", coverImage: "https://images.pexels.com/photos/29540913/pexels-photo-29540913.jpeg", content: "Portal itu terbuka secara tiba-tiba di kamar tidurku. Cahaya biru kehijauan memancar dari cermin tua peninggalan nenek." },
+            { id: 4, title: "Labirin Kenangan", author: "Maya Sari", genre: "Misteri", role: "reader", coverColor: "#e2f0cb", coverImage: "https://images.pexels.com/photos/8725261/pexels-photo-8725261.jpeg", content: "Setiap malam, Clara mengalami mimpi yang sama. Dia berjalan melalui labirin yang tak berujung." }
+        ];
+
+        let users = JSON.parse(localStorage.getItem('reepad_users')) || [
+            { username: 'reader1', password: 'reader123', role: 'reader', email: '', bio: '', profilePhoto: null },
+            { username: 'author1', password: 'author123', role: 'author', email: '', bio: '', profilePhoto: null }
+        ];
+
+        let currentUser = JSON.parse(localStorage.getItem('reepad_current_user')) || null;
+        let userNovels = JSON.parse(localStorage.getItem('reepad_novels')) || [];
+        let readingHistory = JSON.parse(localStorage.getItem('reepad_history')) || [];
+        let likedNovels = JSON.parse(localStorage.getItem('reepad_liked')) || [];
+        let comments = JSON.parse(localStorage.getItem('reepad_comments')) || [];
+        
+        let selectedRole = 'reader';
+        let isRegisterMode = false;
+        let currentBookIndex = 0;
+        let currentChapter = 1;
+        let currentBookId = null;
+        let tempProfilePhoto = null;
+
+        function getAllBooks() { return [...sampleBooks, ...userNovels]; }
+        function getFilteredBooks(filter) { if (filter === 'all') return getAllBooks(); return getAllBooks().filter(book => book.genre === filter); }
+        function saveUsers() { localStorage.setItem('reepad_users', JSON.stringify(users)); }
+        function saveCurrentUser() { if (currentUser) localStorage.setItem('reepad_current_user', JSON.stringify(currentUser)); else localStorage.removeItem('reepad_current_user'); }
+        function saveNovels() { localStorage.setItem('reepad_novels', JSON.stringify(userNovels)); }
+        function saveHistory() { localStorage.setItem('reepad_history', JSON.stringify(readingHistory)); }
+        function saveLiked() { localStorage.setItem('reepad_liked', JSON.stringify(likedNovels)); }
+        function saveComments() { localStorage.setItem('reepad_comments', JSON.stringify(comments)); }
+
+        function showSlide(slideName) {
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.getElementById(`slide-${slideName}`).classList.add('active');
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            if (document.getElementById(`nav-${slideName}`)) document.getElementById(`nav-${slideName}`).classList.add('active');
+            if (slideName === 'home') displayBooks();
+            if (slideName === 'read') displayReadBooks();
+            if (slideName === 'profile') loadProfileData();
+            if (slideName === 'settings') loadSettingsData();
+        }
+
+        function filterBooks() {
+            const filter = document.getElementById('genre-filter').value;
+            currentGenreFilter = filter;
+            displayBooks();
+        }
+
+        function resetFilter() {
+            document.getElementById('genre-filter').value = 'all';
+            currentGenreFilter = 'all';
+            displayBooks();
+        }
+
+        function filterReadBooks() {
+            const filter = document.getElementById('genre-filter-read').value;
+            currentReadGenreFilter = filter;
+            displayReadBooks();
+        }
+
+        function resetReadFilter() {
+            document.getElementById('genre-filter-read').value = 'all';
+            currentReadGenreFilter = 'all';
+            displayReadBooks();
+        }
+
+        function displayBooks() {
+            const container = document.getElementById('books-container');
+            if (!container) return;
+            const books = getFilteredBooks(currentGenreFilter);
+            container.innerHTML = '';
+            books.forEach(book => {
+                const role = book.role || (book.createdBy ? 'author' : 'reader');
+                const isLiked = currentUser && likedNovels.some(l => l.bookId === book.id && l.username === currentUser.username);
+                const coverStyle = book.coverImage ? `background-image: url('${book.coverImage}'); background-size: cover;` : `background: ${book.coverColor || '#d8e2dc'}`;
+                container.innerHTML += `<div class="book-card"><div class="book-cover" style="${coverStyle}">${!book.coverImage ? `<i class="fas ${role === 'author' ? 'fa-feather' : 'fa-book'}"></i>` : ''}</div><div class="book-info"><h3 class="book-title">${book.title}</h3><p class="book-author">Oleh: ${book.author}</p><div class="book-meta"><span class="book-genre">${book.genre}</span><span class="book-badge ${role}">${role === 'author' ? 'Karya Penulis' : 'Novel Umum'}</span></div><div class="book-actions"><button class="like-button ${isLiked ? 'liked' : ''}" onclick="toggleLike(${book.id})"><i class="fas fa-heart"></i></button><a class="read-button" onclick="openReader(${book.id})">Baca</a></div></div></div>`;
+            });
+            if (books.length === 0) container.innerHTML = '<div class="empty-state"><i class="fas fa-book-open"></i><p>Tidak ada novel dengan genre ini</p></div>';
+        }
+
+        function displayReadBooks() {
+            const container = document.getElementById('read-books-container');
+            if (!container) return;
+            const books = getFilteredBooks(currentReadGenreFilter);
+            container.innerHTML = '';
+            books.forEach(book => {
+                const role = book.role || (book.createdBy ? 'author' : 'reader');
+                const isLiked = currentUser && likedNovels.some(l => l.bookId === book.id && l.username === currentUser.username);
+                const coverStyle = book.coverImage ? `background-image: url('${book.coverImage}'); background-size: cover;` : `background: ${book.coverColor || '#d8e2dc'}`;
+                container.innerHTML += `<div class="book-card"><div class="book-cover" style="${coverStyle}">${!book.coverImage ? `<i class="fas ${role === 'author' ? 'fa-feather' : 'fa-book'}"></i>` : ''}</div><div class="book-info"><h3 class="book-title">${book.title}</h3><p class="book-author">Oleh: ${book.author}</p><div class="book-meta"><span class="book-genre">${book.genre}</span><span class="book-badge ${role}">${role === 'author' ? 'Karya Penulis' : 'Novel Umum'}</span></div><div class="book-actions"><button class="like-button ${isLiked ? 'liked' : ''}" onclick="toggleLike(${book.id})"><i class="fas fa-heart"></i></button><a class="read-button" onclick="openReader(${book.id})">Baca</a></div></div></div>`;
+            });
+            if (books.length === 0) container.innerHTML = '<div class="empty-state"><i class="fas fa-book-open"></i><p>Tidak ada novel dengan genre ini</p></div>';
+        }
+
+        function toggleLike(bookId) {
+            if (!currentUser) { alert('Silakan login terlebih dahulu.'); openLoginModal(); return; }
+            const existingLike = likedNovels.find(l => l.bookId === bookId && l.username === currentUser.username);
+            if (existingLike) likedNovels = likedNovels.filter(l => !(l.bookId === bookId && l.username === currentUser.username));
+            else likedNovels.push({ bookId: bookId, username: currentUser.username, likedAt: new Date().toISOString() });
+            saveLiked(); displayBooks(); displayReadBooks();
+            if (document.getElementById('slide-profile').classList.contains('active')) loadProfileData();
+        }
+
+        function loadComments(bookId) {
+            const bookComments = comments.filter(c => c.bookId === bookId).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            const container = document.getElementById('comments-list');
+            if (bookComments.length === 0) { container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--gray);">Belum ada komentar. Jadilah yang pertama berkomentar!</div>'; return; }
+            container.innerHTML = '';
+            bookComments.forEach(comment => {
+                const user = users.find(u => u.username === comment.username);
+                const isOwner = currentUser && currentUser.username === comment.username;
+                const isCurrentUser = currentUser && currentUser.username === comment.username;
+                container.innerHTML += `<div class="comment-bubble ${isCurrentUser ? 'comment-bubble-right' : ''}"><div class="comment-avatar">${user && user.profilePhoto ? `<img src="${user.profilePhoto}">` : `<i class="fas fa-user"></i>`}</div><div class="comment-bubble-content"><div class="comment-author">${comment.username}${comment.role === 'author' ? '<span class="author-badge-small">Penulis</span>' : ''}</div><div class="comment-text">${escapeHtml(comment.text)}</div><div class="comment-date">${new Date(comment.createdAt).toLocaleDateString('id-ID')} ${new Date(comment.createdAt).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})}</div></div>${isOwner ? `<span class="delete-comment" onclick="deleteComment(${comment.id})"><i class="fas fa-trash"></i></span>` : ''}</div>`;
+            });
+        }
+
+        function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+        function addComment() {
+            if (!currentUser) { alert('Silakan login terlebih dahulu untuk berkomentar.'); openLoginModal(); return; }
+            const text = document.getElementById('comment-input').value.trim();
+            if (!text) { alert('Tulis komentar terlebih dahulu.'); return; }
+            const newComment = { id: Date.now(), bookId: currentBookId, username: currentUser.username, role: currentUser.role, text: text, createdAt: new Date().toISOString() };
+            comments.push(newComment); saveComments();
+            document.getElementById('comment-input').value = ''; loadComments(currentBookId);
+        }
+
+        function deleteComment(commentId) {
+            if (confirm('Apakah Anda yakin ingin menghapus komentar ini?')) {
+                comments = comments.filter(c => c.id !== commentId);
+                saveComments(); loadComments(currentBookId);
+            }
+        }
+
+        function openReader(id) {
+            if (!currentUser) { alert('Silakan login terlebih dahulu untuk membaca novel.'); openLoginModal(); return; }
+            const book = getAllBooks().find(b => b.id === id);
+            if (!book) return;
+            currentBookId = id; currentBookIndex = getAllBooks().findIndex(b => b.id === id); currentChapter = 1;
+            readingHistory = readingHistory.filter(h => !(h.bookId === id && h.username === currentUser.username));
+            readingHistory.unshift({ bookId: id, username: currentUser.username, title: book.title, author: book.author, readAt: new Date().toISOString() });
+            if (readingHistory.length > 50) readingHistory = readingHistory.slice(0, 50);
+            saveHistory();
+            document.getElementById('reader-section').style.display = 'block';
+            document.getElementById('read-books-container').style.display = 'none';
+            document.getElementById('reader-title').textContent = book.title;
+            document.getElementById('reader-content').innerHTML = `<h3>Bab ${currentChapter}</h3><p>${book.content}</p>`;
+            loadComments(id);
+        }
+
+        function closeReader() { document.getElementById('reader-section').style.display = 'none'; document.getElementById('read-books-container').style.display = 'grid'; currentChapter = 1; currentBookId = null; }
+        function prevChapter() { if (currentChapter > 1) { currentChapter--; const book = getAllBooks()[currentBookIndex]; document.getElementById('reader-content').innerHTML = `<h3>Bab ${currentChapter}</h3><p>${book.content}</p>`; } }
+        function nextChapter() { currentChapter++; const book = getAllBooks()[currentBookIndex]; document.getElementById('reader-content').innerHTML = `<h3>Bab ${currentChapter}</h3><p>${book.content}</p>`; }
+        function openLoginModal() { document.getElementById('login-modal').classList.add('active'); resetLoginModal(); }
+        function closeLoginModal() { document.getElementById('login-modal').classList.remove('active'); }
+        function openChangePhotoModal() { if (!currentUser) { alert('Silakan login terlebih dahulu.'); return; } tempProfilePhoto = null; const userData = users.find(u => u.username === currentUser.username); const preview = document.getElementById('photo-preview'); if (userData && userData.profilePhoto) preview.innerHTML = `<img src="${userData.profilePhoto}" style="width: 100%; height: 100%; object-fit: cover;">`; else preview.innerHTML = '<i class="fas fa-user" style="font-size: 3rem; color: white;"></i>'; document.getElementById('photo-modal').classList.add('active'); }
+        function closePhotoModal() { document.getElementById('photo-modal').classList.remove('active'); }
+        function previewProfilePhoto(input) { const file = input.files[0]; if (file && file.type.match('image.*')) { const reader = new FileReader(); reader.onload = (e) => { tempProfilePhoto = e.target.result; document.getElementById('photo-preview').innerHTML = `<img src="${tempProfilePhoto}" style="width: 100%; height: 100%; object-fit: cover;">`; }; reader.readAsDataURL(file); } }
+        function saveProfilePhoto() { if (tempProfilePhoto && currentUser) { const userIndex = users.findIndex(u => u.username === currentUser.username); if (userIndex !== -1) { users[userIndex].profilePhoto = tempProfilePhoto; currentUser.profilePhoto = tempProfilePhoto; saveUsers(); saveCurrentUser(); updateUIForUser(); loadProfileData(); alert('Foto profil berhasil diubah!'); } } closePhotoModal(); }
+        function resetLoginModal() { document.getElementById('username').value = ''; document.getElementById('password').value = ''; document.getElementById('login-message').style.display = 'none'; document.getElementById('login-message').className = 'message'; isRegisterMode = false; document.getElementById('modal-title').textContent = 'Masuk ke Reepad'; document.getElementById('login-submit').textContent = 'Masuk'; selectedRole = 'reader'; document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active')); document.querySelector('.role-btn.reader').classList.add('active'); }
+        function selectRole(role) { selectedRole = role; document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active')); if (role === 'reader') document.querySelector('.role-btn.reader').classList.add('active'); else document.querySelector('.role-btn.author').classList.add('active'); }
+        function toggleRegisterMode() { isRegisterMode = !isRegisterMode; const modalTitle = document.getElementById('modal-title'); const loginSubmit = document.getElementById('login-submit'); if (isRegisterMode) { modalTitle.textContent = 'Daftar Akun Baru'; loginSubmit.textContent = 'Daftar'; } else { modalTitle.textContent = 'Masuk ke Reepad'; loginSubmit.textContent = 'Masuk'; } document.getElementById('login-message').style.display = 'none'; }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const messageDiv = document.getElementById('login-message');
+            if (!username || !password) { messageDiv.textContent = 'Semua field harus diisi'; messageDiv.className = 'message error'; return; }
+            if (isRegisterMode) {
+                if (password.length < 6) { messageDiv.textContent = 'Kata sandi minimal 6 karakter'; messageDiv.className = 'message error'; return; }
+                if (users.find(u => u.username === username)) { messageDiv.textContent = 'Nama pengguna sudah ada'; messageDiv.className = 'message error'; return; }
+                const newUser = { username: username, password: password, role: selectedRole, email: '', bio: '', profilePhoto: null };
+                users.push(newUser); saveUsers();
+                messageDiv.textContent = 'Pendaftaran berhasil! Silakan login.'; messageDiv.className = 'message success';
+                isRegisterMode = false; document.getElementById('modal-title').textContent = 'Masuk ke Reepad'; document.getElementById('login-submit').textContent = 'Masuk'; document.getElementById('password').value = '';
+            } else {
+                const user = users.find(u => u.username === username && u.password === password);
+                if (user) { currentUser = { username: user.username, role: user.role, email: user.email, bio: user.bio, profilePhoto: user.profilePhoto }; saveCurrentUser(); closeLoginModal(); updateUIForUser(); displayBooks(); displayReadBooks(); alert(`Selamat datang, ${user.username}!`); }
+                else { messageDiv.textContent = 'Nama pengguna atau kata sandi salah'; messageDiv.className = 'message error'; }
+            }
+        });
+
+        function logout() { currentUser = null; saveCurrentUser(); updateUIForUser(); displayBooks(); displayReadBooks(); closeReader(); showSlide('home'); closeDropdown(); }
+        
+        function updateUIForUser() {
+            const loginBtn = document.getElementById('login-btn');
+            const userInfo = document.getElementById('user-info');
+            const myWorksTab = document.getElementById('my-works-tab');
+            const createNavLi = document.getElementById('create-nav-li');
+            const userAvatarSmall = document.getElementById('user-avatar-small');
+            
+            if (currentUser) {
+                loginBtn.style.display = 'none';
+                userInfo.style.display = 'flex';
+                document.getElementById('username-display').textContent = currentUser.username;
+                const badge = document.getElementById('user-role-badge');
+                badge.textContent = currentUser.role === 'author' ? 'Penulis' : 'Pembaca';
+                badge.className = `user-badge ${currentUser.role}`;
+                const userData = users.find(u => u.username === currentUser.username);
+                if (userData && userData.profilePhoto) userAvatarSmall.innerHTML = `<img src="${userData.profilePhoto}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">`;
+                else userAvatarSmall.innerHTML = '<i class="fas fa-user-circle" style="font-size: 1.5rem;"></i>';
+                
+                // Tampilan berbeda untuk pembaca dan penulis
+                if (currentUser.role === 'author') {
+                    myWorksTab.style.display = 'inline-block';
+                    createNavLi.style.display = 'list-item';
+                } else {
+                    myWorksTab.style.display = 'none';
+                    createNavLi.style.display = 'none';
+                }
+            } else {
+                loginBtn.style.display = 'inline-block';
+                userInfo.style.display = 'none';
+                createNavLi.style.display = 'none';
+            }
+        }
+        
+        function toggleDropdown() { document.getElementById('dropdown-menu').classList.toggle('active'); }
+        function closeDropdown() { document.getElementById('dropdown-menu').classList.remove('active'); }
+        window.addEventListener('click', function(e) { if (!e.target.closest('.user-menu')) closeDropdown(); });
+
+        function loadProfileData() {
+            if (!currentUser) { showSlide('home'); return; }
+            document.getElementById('profile-username').textContent = currentUser.username;
+            document.getElementById('profile-role').textContent = currentUser.role === 'author' ? 'Penulis' : 'Pembaca';
+            const userData = users.find(u => u.username === currentUser.username);
+            const profileAvatar = document.getElementById('profile-avatar');
+            if (userData && userData.profilePhoto) profileAvatar.innerHTML = `<img src="${userData.profilePhoto}" style="width: 100%; height: 100%; object-fit: cover;">`;
+            else profileAvatar.innerHTML = '<i class="fas fa-user"></i>';
+            const userHistory = readingHistory.filter(h => h.username === currentUser.username);
+            const userLiked = likedNovels.filter(l => l.username === currentUser.username);
+            const userWorks = userNovels.filter(n => n.createdBy === currentUser.username);
+            document.getElementById('stat-read').textContent = userHistory.length;
+            document.getElementById('stat-liked').textContent = userLiked.length;
+            document.getElementById('stat-written').textContent = userWorks.length;
+            const historyContainer = document.getElementById('history-container');
+            if (userHistory.length === 0) historyContainer.innerHTML = '<div class="empty-state"><i class="fas fa-history"></i><p>Belum ada riwayat baca</p></div>';
+            else { historyContainer.innerHTML = ''; userHistory.slice(0, 10).forEach(history => { const book = getAllBooks().find(b => b.id === history.bookId); if (book) { const coverStyle = book.coverImage ? `background-image: url('${book.coverImage}'); background-size: cover;` : `background: ${book.coverColor || '#d8e2dc'}`; historyContainer.innerHTML += `<div class="book-card"><div class="book-cover" style="${coverStyle}">${!book.coverImage ? '<i class="fas fa-book"></i>' : ''}</div><div class="book-info"><h3 class="book-title">${book.title}</h3><p class="book-author">Oleh: ${book.author}</p><div class="book-meta"><span class="book-genre">${book.genre}</span></div><a class="read-button" onclick="openReader(${book.id})">Baca Lagi</a></div></div>`; } }); }
+            const likedContainer = document.getElementById('liked-container');
+            if (userLiked.length === 0) likedContainer.innerHTML = '<div class="empty-state"><i class="fas fa-heart"></i><p>Belum ada novel yang disukai</p></div>';
+            else { likedContainer.innerHTML = ''; userLiked.forEach(like => { const book = getAllBooks().find(b => b.id === like.bookId); if (book) { const coverStyle = book.coverImage ? `background-image: url('${book.coverImage}'); background-size: cover;` : `background: ${book.coverColor || '#d8e2dc'}`; likedContainer.innerHTML += `<div class="book-card"><div class="book-cover" style="${coverStyle}">${!book.coverImage ? '<i class="fas fa-book"></i>' : ''}</div><div class="book-info"><h3 class="book-title">${book.title}</h3><p class="book-author">Oleh: ${book.author}</p><div class="book-meta"><span class="book-genre">${book.genre}</span></div><a class="read-button" onclick="openReader(${book.id})">Baca</a></div></div>`; } }); }
+            const worksContainer = document.getElementById('works-container');
+            if (currentUser.role === 'author') { if (userWorks.length === 0) worksContainer.innerHTML = '<div class="empty-state"><i class="fas fa-pen"></i><p>Belum ada karya yang ditulis</p></div>'; else { worksContainer.innerHTML = ''; userWorks.forEach(book => { const coverStyle = book.coverImage ? `background-image: url('${book.coverImage}'); background-size: cover;` : `background: ${book.coverColor || '#d8e2dc'}`; worksContainer.innerHTML += `<div class="book-card"><div class="book-cover" style="${coverStyle}">${!book.coverImage ? '<i class="fas fa-feather"></i>' : ''}</div><div class="book-info"><h3 class="book-title">${book.title}</h3><p class="book-author">Oleh: ${book.author}</p><div class="book-meta"><span class="book-genre">${book.genre}</span></div><a class="read-button" onclick="openReader(${book.id})">Baca</a></div></div>`; }); } }
+        }
+
+        function showTab(tabName) { document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active')); document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active')); event.target.classList.add('active'); document.getElementById(`tab-${tabName}`).classList.add('active'); }
+        function loadSettingsData() { if (!currentUser) { showSlide('home'); return; } document.getElementById('settings-username').value = currentUser.username; const userData = users.find(u => u.username === currentUser.username); if (userData) { document.getElementById('settings-email').value = userData.email || ''; document.getElementById('settings-bio').value = userData.bio || ''; } }
+        document.getElementById('settings-form').addEventListener('submit', function(e) { e.preventDefault(); const newUsername = document.getElementById('settings-username').value.trim(); const email = document.getElementById('settings-email').value.trim(); const bio = document.getElementById('settings-bio').value.trim(); const newPassword = document.getElementById('settings-new-password').value.trim(); const userIndex = users.findIndex(u => u.username === currentUser.username); if (userIndex === -1) return; if (newUsername !== currentUser.username && users.some(u => u.username === newUsername)) { alert('Nama pengguna sudah digunakan'); return; } users[userIndex].username = newUsername; users[userIndex].email = email; users[userIndex].bio = bio; if (newPassword) { if (newPassword.length < 6) { alert('Kata sandi minimal 6 karakter'); return; } users[userIndex].password = newPassword; } currentUser.username = newUsername; currentUser.email = email; currentUser.bio = bio; saveUsers(); saveCurrentUser(); updateUIForUser(); alert('Perubahan berhasil disimpan!'); showSlide('profile'); });
+        function previewImage(input) { const file = input.files[0]; if (!file) return; if (file.size > 2 * 1024 * 1024) { alert('Ukuran file maksimal 2MB'); return; } if (!file.type.match('image.*')) { alert('File harus berupa gambar'); return; } const reader = new FileReader(); reader.onload = (e) => { document.getElementById('preview-img').src = e.target.result; document.getElementById('image-preview').style.display = 'block'; document.querySelector('.image-upload-container').style.display = 'none'; }; reader.readAsDataURL(file); }
+        function removeImage() { document.getElementById('novel-cover').value = ''; document.getElementById('image-preview').style.display = 'none'; document.querySelector('.image-upload-container').style.display = 'block'; document.getElementById('preview-img').src = ''; }
+        document.getElementById('novel-form').addEventListener('submit', function(e) { e.preventDefault(); if (!currentUser || currentUser.role !== 'author') { alert('Anda harus login sebagai penulis untuk membuat novel.'); openLoginModal(); return; } const title = document.getElementById('novel-title').value; const author = document.getElementById('novel-author').value; const genre = document.getElementById('novel-genre').value; const content = document.getElementById('novel-content').value; const coverImage = document.getElementById('preview-img').src || null; const newNovel = { id: Date.now(), title: title, author: author, genre: genre, content: content, role: 'author', coverColor: '#d8e2dc', coverImage: coverImage, createdBy: currentUser.username, createdAt: new Date().toISOString() }; userNovels.push(newNovel); saveNovels(); this.reset(); removeImage(); alert('Novel berhasil disimpan!'); showSlide('home'); displayBooks(); });
+
+        window.onload = function() { initSlideshow(); updateUIForUser(); displayBooks(); displayReadBooks(); window.onclick = function(event) { const loginModal = document.getElementById('login-modal'); const photoModal = document.getElementById('photo-modal'); if (event.target === loginModal) closeLoginModal(); if (event.target === photoModal) closePhotoModal(); }; };
+    </script>
+</body>
+</html>
